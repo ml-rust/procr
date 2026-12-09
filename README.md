@@ -2,12 +2,10 @@
 
 # procr
 
-<h3>Biochemical and chemical process engineering in pure Rust.</h3>
+<h3>Wastewater and process simulation in pure Rust. CPU, CUDA, and WebGPU.</h3>
 
 <p>
-  IWA Activated Sludge Model No. 1 (ASM1) kinetics and Petersen stoichiometry, Takacs 1D double-exponential
-  settling velocity, and aeration oxygen transfer on <a href="https://github.com/ml-rust/numr">numr</a> and
-  <a href="https://github.com/ml-rust/solvr">solvr</a>.
+Simulate activated sludge kinetics (IWA ASM1), secondary clarifier settling, and aeration blower power in F64 or F32.
 </p>
 
 <p>
@@ -48,21 +46,29 @@
 
 </div>
 
-`procr` is a pure-Rust (`#![forbid(unsafe_code)]`), multi-runtime (`CPU`, `CUDA`, `WebGPU`) and multi-precision (`F64`, `F32`) biochemical and chemical process engineering library for wastewater treatment, activated sludge (IWA ASM1 / BSM1), secondary clarifier settling, and aeration blower modeling.
+`procr` simulates wastewater treatment reactions, clarifier settling, and aeration power in pure Rust across CPU and GPU backends.
 
-- **Exact stoichiometry**: Every ASM1 kinetic process checks COD and nitrogen continuity to machine precision.
-- **Runtime- and dtype-agnostic on `ml-rust`**: Generic over `R: numr::Runtime` and `DType::F64`/`F32` for single or batched `[8, N]` stoichiometric evaluation on [numr](https://github.com/ml-rust/numr) tensors, pairing cleanly with [solvr](https://github.com/ml-rust/solvr).
-- **Zero-panic contracts**: Enforces `unsafe_code = "forbid"` and zero-panic Clippy lints across all public APIs.
+- **Mass-checked kinetics**: Every IWA ASM1 reaction verifies COD and nitrogen conservation to machine precision.
+- **Runtime- and precision-agnostic**: Runs generic `R: numr::Runtime` (`CPU`, `CUDA`, `WebGPU`) in `F64` or `F32` on [numr](https://github.com/ml-rust/numr) tensors.
+- **No unsafe or panics**: Enforces `unsafe_code = "forbid"` and zero-panic Clippy rules across every public API.
 
 ## Models
 
 | Module | What It Computes | Key Equations |
 | --- | --- | --- |
-| `procr::asm1` | 13-state IWA ASM1 Petersen stoichiometry, 8 kinetic rate laws, component reaction rates, and COD/N continuity residuals | Monod switching kinetics, `r = nu * rho` |
-| `procr::settling` | Takacs 1D double-exponential settling velocity and gravity solids flux across flocculant and hindered zones | `v_s(X) = min(v0', v0 * (exp(-rh*(X-Xmin)) - exp(-rp*(X-Xmin))))` |
-| `procr::aeration` | Dissolved oxygen saturation, field `kLa`, oxygen transfer rate, SOTE-to-AOTE conversion, and adiabatic blower shaft power | Alpha/beta/theta corrections, adiabatic compression |
+| `procr::asm1` | 13-state IWA ASM1 stoichiometry, 8 kinetic rates, reaction rates, and COD/N balance checks | Monod kinetics, `r = nu * rho` |
+| `procr::settling` | Takacs 1D double-exponential settling velocity and gravity solids flux | `v_s(X) = min(v0', v0 * (exp(-rh*(X-Xmin)) - exp(-rp*(X-Xmin))))` |
+| `procr::aeration` | Dissolved oxygen saturation, field `kLa`, oxygen transfer rate, and adiabatic blower power | Alpha/beta/theta transfer, adiabatic compression |
 
 ## Quick Start
+
+Requires Rust 1.95 or newer. Add `procr`:
+
+```bash
+cargo add procr
+```
+
+Compute ASM1 reaction rates, clarifier settling velocity, and field oxygen transfer:
 
 ```rust
 use procr::{
@@ -102,9 +108,7 @@ fn main() -> procr::Result<()> {
 
 ## Building from Source
 
-Requires Rust 1.95 or newer:
-
-```sh
+```bash
 git clone https://github.com/ml-rust/procr.git
 cd procr
 cp .cargo/config.toml.example .cargo/config.toml
@@ -113,4 +117,4 @@ cargo nextest run --all-targets
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).
